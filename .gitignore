@@ -1,0 +1,12 @@
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+*.Rcheck/
+*.BiocCheck/
+RiPPcall_*.tar.gz
+vignettes/*.html
+vignettes/*.R
+src/*.o
+src/*.so
+src/*.dll

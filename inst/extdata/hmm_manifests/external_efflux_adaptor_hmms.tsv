@@ -1,0 +1,2 @@
+query_name	pfam_accession	min_protein_length_aa	max_evalue	min_hmm_coverage	assigned_anchor_role
+HH_YknX	PF25982.2	250	1e-5	0.50	accessory_c39_rre_seeded

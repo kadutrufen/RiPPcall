@@ -1,0 +1,8 @@
+^\.git$
+^\.gitignore$
+^\.github$
+^RiPPcall\.Rproj$
+^\.Rproj\.user$
+^.*\.Rcheck$
+^.*\.BiocCheck$
+^RiPPcall_.*\.tar\.gz$

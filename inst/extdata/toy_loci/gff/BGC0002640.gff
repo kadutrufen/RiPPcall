@@ -1,0 +1,7 @@
+##gff-version  3
+# Sequence Data: seqnum=1;seqlen=4721;seqhdr="BGC0002640"
+# Model Data: version=Prodigal.v2.6.3;run_type=Metagenomic;model="47|Xenorhabdus_nematophila_ATCC_19061|B|44.1|11|1";gc_cont=44.20;transl_table=11;uses_sd=1
+BGC0002640	Prodigal_v2.6.3	CDS	1	174	23.8	-	0	ID=1_1;partial=00;start_type=ATG;rbs_motif=AGGA;rbs_spacer=5-10bp;gc_cont=0.374;conf=99.67;score=24.82;cscore=13.38;sscore=11.44;rscore=6.70;uscore=0.95;tscore=2.73;
+BGC0002640	Prodigal_v2.6.3	CDS	194	364	11.1	-	0	ID=1_2;partial=00;start_type=ATG;rbs_motif=AGGA;rbs_spacer=5-10bp;gc_cont=0.404;conf=94.13;score=12.07;cscore=0.22;sscore=11.86;rscore=6.58;uscore=1.59;tscore=2.68;
+BGC0002640	Prodigal_v2.6.3	CDS	389	3511	342.0	-	0	ID=1_3;partial=00;start_type=ATG;rbs_motif=AGGA;rbs_spacer=5-10bp;gc_cont=0.480;conf=99.99;score=343.15;cscore=328.80;sscore=14.35;rscore=9.79;uscore=-0.60;tscore=3.99;
+BGC0002640	Prodigal_v2.6.3	CDS	3522	4721	109.5	-	0	ID=1_4;partial=01;start_type=Edge;rbs_motif=None;rbs_spacer=None;gc_cont=0.491;conf=100.00;score=109.47;cscore=106.25;sscore=3.22;rscore=0.00;uscore=0.00;tscore=3.22;

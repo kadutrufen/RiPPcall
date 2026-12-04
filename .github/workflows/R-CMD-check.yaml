@@ -1,0 +1,38 @@
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+name: R-CMD-check-and-BiocCheck
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container:
+      image: bioconductor/bioconductor_docker:RELEASE_3_20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system and R dependencies
+        run: |
+          Rscript -e '
+          if (!requireNamespace("BiocManager", quietly = TRUE)) install.packages("BiocManager")
+          deps <- c(
+            "BiocGenerics", "BiocParallel", "Biostrings", "GenomeInfoDb",
+            "GenomicRanges", "IRanges", "S4Vectors", "pwalign", "igraph",
+            "openssl", "dplyr", "tibble", "tidyr", "stringr", "readr",
+            "BiocStyle", "knitr", "rmarkdown", "testthat", "BiocCheck"
+          )
+          missing <- deps[!vapply(deps, requireNamespace, logical(1L), quietly = TRUE)]
+          if (length(missing) > 0L) BiocManager::install(missing, update = FALSE, ask = FALSE)
+          '
+
+      - name: Build and run R CMD check
+        run: |
+          R CMD build .
+          R CMD check --no-manual RiPPcall_*.tar.gz
+
+      - name: Run BiocCheck
+        run: |
+          Rscript -e 'BiocCheck::BiocCheck(Sys.glob("RiPPcall_*.tar.gz"), `quit-with-status` = TRUE)'

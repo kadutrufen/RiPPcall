@@ -1,0 +1,52 @@
+Package: RiPPcall
+Type: Package
+Title: Anchor-Guided Calling of Bacterial RiPP Precursors and Operons
+Version: 0.99.0
+Authors@R: person(
+    "Carlos Eduardo", "Madureira Trufen",
+    email = "carlos.trufen@gmail.com",
+    role = c("aut", "cre")
+  )
+Description: Evidence-weighted, rule-based calling of bacterial ribosomally
+    synthesized and post-translationally modified peptide (RiPP) precursor
+    peptides and coordinated multi-precursor operons from prokaryotic genome
+    assemblies. Integrates biosynthetic anchor HMMs, local six-frame
+    translational rescue, Shine-Dalgarno ribosome binding site scoring,
+    non-precursor and NRPS/PKS conflict filtering, automatic anchor-triggered
+    ultra-short-ORF motif scanning, and pair-first multi-precursor coordination.
+License: MIT + file LICENSE
+Encoding: UTF-8
+biocViews: Microbiome, SequenceMatching, GenomeAnnotation, FunctionalGenomics
+URL: https://github.com/kadutrufen/RiPPcall
+BugReports: https://github.com/kadutrufen/RiPPcall/issues
+Depends:
+    R (>= 4.6.0),
+    methods,
+    GenomicRanges
+Imports:
+    BiocGenerics,
+    BiocParallel,
+    Biostrings,
+    GenomeInfoDb,
+    IRanges,
+    S4Vectors,
+    pwalign,
+    igraph,
+    openssl,
+    dplyr,
+    tibble,
+    tidyr,
+    stringr,
+    readr,
+    stats,
+    utils
+Suggests:
+    BiocStyle,
+    knitr,
+    rmarkdown,
+    testthat (>= 3.0.0),
+    qs2,
+    optparse
+VignetteBuilder: knitr
+Roxygen: list(markdown = TRUE)
+Config/roxygen2/version: 8.1.2.9000

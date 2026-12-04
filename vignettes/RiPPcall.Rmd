@@ -1,0 +1,195 @@
+---
+title: "Anchor-Guided Calling of Bacterial RiPP Precursors and Coordinated Operons with RiPPcall"
+author: "Carlos Eduardo Madureira Trufen"
+package: RiPPcall
+output:
+  BiocStyle::html_document:
+    toc: true
+    toc_depth: 2
+vignette: >
+  %\VignetteIndexEntry{Anchor-Guided Calling of Bacterial RiPP Precursors and Coordinated Operons with RiPPcall}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+    collapse = TRUE,
+    comment = "#>",
+    warning = FALSE,
+    message = FALSE
+)
+```
+
+# Overview
+
+`RiPPcall` implements an evidence-weighted, rule-based framework for calling
+bacterial ribosomally synthesized and post-translationally modified peptide
+(RiPP) precursor peptides and coordinated multi-precursor operons from
+prokaryotic genome assemblies. Starting from nucleotide FASTA assemblies,
+Prodigal GFF3/FAA gene predictions, and HMMER `--domtblout` domain tables,
+`RiPPcall` combines:
+
+1. **Scale-invariant biosynthetic anchor resolution:** Canonical maturases, fused
+   self-modifying enzymes (`Borosin_clasp`), precursor-HMM seeds, C39/RRE
+   accessories, and the length- and coverage-gated `HH_YknX` (`PF25982.2`)
+   bacteriocin efflux adaptor.
+2. **Local six-frame translational rescue:** Extraction of unannotated short
+   ORFs (20-110 aa) within +/-10 kb of strict maturase anchors alongside
+   12-nt upstream Shine-Dalgarno ribosome binding site (RBS) scoring.
+3. **Specificity conflict filtering and targeted rescues:** Exclusion of
+   non-precursor metabolic/carrier domains, local +/-15 kb NRPS/PKS and 2-DOS
+   scaffold filters, truncated-maturase coverage gates, intra-operon paralog
+   rescue, and specialized WgK radical-SAM, SagD poly-Cys/Ser/Thr C-tail, MbnC
+   methanobactin, and compact cysteine-rich Prodigal rescues.
+4. **Automatic anchor-triggered ultra-short-ORF motif scanning:** Enabled by
+   default whenever cytochrome P450 (`TxtE`/`cycloAA_1`) or `ThiF` anchors are
+   present, calling RBS-supported biarylitide pentapeptide
+   (`M[R/K/S/T]Y[L/F/Y]H`), microcin C7 heptapeptide (`MRX4N`), and
+   ThiF-associated `EEN` microcin precursors into the unified high-confidence
+   output.
+5. **Four-pillar multi-precursor coordination:** Consolidates high-confidence
+   calls into 20-kb genomic loci and scores pair-first operon coordination across
+   shared machinery, pairwise sequence similarity, cluster compactness, and
+   corroborated precursor HMM support with a 5-kb region-fallback span cap and
+   opposite-strand superfamily compatibility guard.
+
+# Installation
+
+```{r install, eval=FALSE}
+if (!requireNamespace("BiocManager", quietly = TRUE)) {
+    install.packages("BiocManager")
+}
+BiocManager::install("RiPPcall")
+
+# Or install the development version from GitHub:
+remotes::install_github("kadutrufen/RiPPcall")
+```
+
+# Quick Start on Bundled Reference Loci
+
+`RiPPcall` ships a lightweight three-locus example dataset inside
+`inst/extdata/toy_loci/` covering three complementary scenarios:
+
+* `BGC0002099`: Single-precursor biarylitide locus carrying a cytochrome P450
+  anchor that automatically triggers ultra-short-ORF motif calling (`MRYFH`,
+  `rbs_score = 0.875`).
+* `BGC0002640`: Coordinated multi-precursor lanthipeptide operon containing
+  two high-confidence six-frame tandem precursor ORFs.
+* `BGC0001201`: Non-RiPP negative-control cluster yielding zero precursor calls.
+
+```{r quick_start}
+library(RiPPcall)
+
+toy_root <- system.file("extdata", "toy_loci", package = "RiPPcall")
+sample_sheet <- build_sample_sheet(
+    fasta_dir = file.path(toy_root, "fasta"),
+    gff_dir = file.path(toy_root, "gff"),
+    faa_dir = file.path(toy_root, "faa"),
+    domtblout_dir = file.path(toy_root, "domtblout")
+)
+sample_sheet[, c("genome_id")]
+
+ripp_locus <- call_ripp_loci(sample_sheet)
+ripp_locus
+```
+
+# Inspecting `RiPPLocus` S4 Accessors
+
+Every call category and genomic summary is exposed through clean S4 accessor
+methods and `as.data.frame()` coercion.
+
+```{r inspect_accessors}
+high_conf_df <- as.data.frame(
+    ripp_locus,
+    slot_name = "high_confidence_precursors"
+)
+high_conf_df[, c(
+    "genome_id", "protein_id", "prediction_source",
+    "amino_acid_seq", "rbs_score", "confidence_category",
+    "statistical_validation_status"
+)]
+
+short_orf_df <- as.data.frame(
+    ripp_locus,
+    slot_name = "short_orf_motif_calls"
+)
+short_orf_df[, c(
+    "genome_id", "protein_id", "amino_acid_seq",
+    "rbs_score", "statistical_validation_status"
+)]
+```
+
+Exploratory sub-threshold candidates are kept separately from high-confidence
+calls and categorized by `exploratory_evidence_category`:
+
+```{r inspect_exploratory}
+exp_df <- as.data.frame(
+    ripp_locus,
+    slot_name = "exploratory_hypotheses"
+)
+table(exp_df[["genome_id"]], exp_df[["exploratory_evidence_category"]])
+```
+
+# Coordinated Multi-Precursor Operon Calling
+
+High-confidence calls within 20 kb are merged into locus intervals and evaluated
+for coordinated multi-precursor transcription:
+
+```{r inspect_operons}
+operons_df <- as.data.frame(
+    ripp_locus,
+    slot_name = "coordinated_operons"
+)
+operons_df[, c(
+    "genome_id", "locus_id", "high_confidence_orf_count",
+    "coordination_score", "is_coordinated_multi_precursor",
+    "coordination_evidence_basis", "predicted_operon_architecture"
+)]
+```
+
+# Conservative Null Filtering and Ablation Toggles
+
+While automatic P450 and ThiF short-ORF motif scanners run by default, users
+can restrict output exclusively to rules clearing all three permutation nulls
+without composition conditioning (`strict_all_three_nulls_only = TRUE`) or
+disable short-ORF motif scanners (`run_short_orf_motif_scanners = FALSE`):
+
+```{r conservative_toggle}
+strict_locus <- call_ripp_loci(
+    sample_sheet,
+    run_short_orf_motif_scanners = TRUE,
+    strict_all_three_nulls_only = TRUE
+)
+length(high_confidence_precursors(strict_locus))
+```
+
+# Command-Line and Nextflow / MetaCentrum HPC Execution
+
+For batch multi-genome surveys, `RiPPcall` bundles a standalone CLI runner
+(`inst/scripts/run_rippcall.R`) and a Nextflow DSL2 pipeline
+(`inst/nextflow/main.nf` + `inst/nextflow/nextflow.config`) with `local`,
+`docker`, `singularity`, and `metacentrum` (PBS Pro on `skirit.ics.muni.cz` /
+`tarkil` with `$SCRATCHDIR` scratch staging) profiles:
+
+```bash
+Rscript "$(Rscript -e 'cat(system.file("scripts", "run_rippcall.R", package="RiPPcall"))')" \
+    --fasta_dir assemblies/ \
+    --gff_dir prodigal_gff/ \
+    --faa_dir prodigal_faa/ \
+    --domtblout_dir hmmer_domtblout/ \
+    --output_dir rippcall_results \
+    --workers 8
+
+nextflow run "$(Rscript -e 'cat(system.file("nextflow", "main.nf", package="RiPPcall"))')" \
+    -profile metacentrum \
+    --fasta_glob "assemblies/*.fa" \
+    --hmm_db /path/to/pressed_hmm_db/ripp_and_pfam.hmm \
+    --output_dir rippcall_hpc_results
+```
+
+# Session Information
+
+```{r session_info}
+sessionInfo()
+```
