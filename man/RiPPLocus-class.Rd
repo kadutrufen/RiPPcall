@@ -8,7 +8,7 @@
 A validated \code{RiPPLocus} S4 object.
 }
 \description{
-Stores all candidate precursor open reading frames (ORFs), confidence-filtered
+Stores all evaluated candidate open reading frames (ORFs), high-confidence
 precursor calls, exploratory candidate hypotheses, and merged 20-kb
 coordinated multi-precursor operons returned by \code{\link{call_ripp_loci}}.
 }
@@ -17,8 +17,8 @@ coordinated multi-precursor operons returned by \code{\link{call_ripp_loci}}.
 \describe{
 \item{\code{all_candidates}}{A \code{\link[GenomicRanges]{GRanges}} object containing
 every candidate ORF evaluated across input assemblies together with
-deterministic \code{candidate_sha256_id}, provenance flags, Shine-Dalgarno
-ribosome binding site scores, and confidence classification.}
+deterministic \code{candidate_sha256_id}, provenance flags, upstream
+Shine-Dalgarno ribosome binding site scores, and confidence class.}
 
 \item{\code{high_confidence_precursors}}{A \code{\link[GenomicRanges]{GRanges}}
 object containing the unified high-confidence production calls
@@ -33,7 +33,7 @@ with the \code{"high_confidence_short_orf_motif"} subset discovered by
 automatic anchor-triggered P450 and ThiF motif scanners.}
 
 \item{\code{exploratory_hypotheses}}{A \code{\link[GenomicRanges]{GRanges}} object
-with sub-threshold \code{"exploratory_hypothesis"} candidates stratified by
+with sub-threshold \code{"exploratory_hypothesis"} candidates grouped by
 \code{exploratory_evidence_category}.}
 
 \item{\code{coordinated_operons}}{A \code{\link[GenomicRanges]{GRanges}} object

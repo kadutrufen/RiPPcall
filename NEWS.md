@@ -1,3 +1,23 @@
+# RiPPcall 0.99.1
+
+- Fixed multi-contig domain feature key matching in `R/precursor_calling.R` so
+  real multi-contig assemblies and MAGs (`genome_id != seqnames`) consistently
+  use `candidate_uuid` (`genome_id::protein_id`) and `nearest_anchor_uuid`
+  (`genome_id::nearest_anchor_id`) across non-precursor domain vetoing,
+  truncated-maturase coverage gating (`< 0.35`), paralog rescue passes,
+  targeted rescues (`wgk`, `sagd`, `mbnc`, compact cysteine-rich), and
+  exploratory/provenance annotation.
+- Added synthetic multi-contig unit test suite
+  (`tests/testthat/test-multicontig-physics.R`) asserting all six multi-contig
+  domain rules when `genome_id != seqnames`.
+- Updated benchmark verification (`inst/scripts/verify_frozen_v11_parity.R`)
+  with `--full_mibig` full 1,814-locus MIBiG parity and updated clean
+  multi-contig 50-Polar assertions.
+- Updated `inst/nextflow/main.nf` (`AGGREGATE_RIPPCALL_TABLES` uniform column
+  reading across sparse chunks, `genome_id` extraction, and process `stub:`
+  blocks), `.github/workflows/R-CMD-check.yaml` (`RELEASE_3_24`), and
+  reverted `Depends: R (>= 4.4.0)` for HPC compatibility.
+
 # RiPPcall 0.99.0
 
 - Initial Bioconductor-ready release packaging the validated bacterial RiPP

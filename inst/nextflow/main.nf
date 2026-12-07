@@ -19,6 +19,11 @@ process PRODIGAL_CALL_ORFS {
         -p "${params.prodigal_mode}" \\
         -q
     """
+
+    stub:
+    """
+    touch "${genome_id}.gff" "${genome_id}.faa"
+    """
 }
 
 process HMMSCAN_DOMAINS {
@@ -45,6 +50,11 @@ process HMMSCAN_DOMAINS {
         --noali \\
         "\${hmm_model_path}" \\
         "${faa_file}" > /dev/null
+    """
+
+    stub:
+    """
+    touch "${genome_id}_domtblout.txt"
     """
 }
 
@@ -90,6 +100,15 @@ process RIPPCALL_CALL_LOCI {
         ${skip_flag} \\
         ${strict_flag}
     """
+
+    stub:
+    """
+    mkdir -p "chunk_out_${chunk_index}"
+    touch "chunk_out_${chunk_index}/high_confidence_precursors.csv"
+    touch "chunk_out_${chunk_index}/exploratory_hypotheses.csv"
+    touch "chunk_out_${chunk_index}/coordinated_multi_precursor_operons.csv"
+    touch "chunk_out_${chunk_index}/call_summary.tsv"
+    """
 }
 
 process AGGREGATE_RIPPCALL_TABLES {
@@ -113,10 +132,11 @@ process AGGREGATE_RIPPCALL_TABLES {
     merge_delimited <- function(file_pattern, writer_fn, out_file) {
         files <- sort(list.files(".", pattern = file_pattern, full.names = TRUE))
         tables <- lapply(files, function(fp) {
-            if (grepl("\\.tsv\$", fp)) {
-                readr::read_tsv(fp, show_col_types = FALSE)
+            col_spec <- readr::cols(.default = readr::col_character())
+            if (grepl("\\\\.tsv\$", fp)) {
+                readr::read_tsv(fp, col_types = col_spec, show_col_types = FALSE)
             } else {
-                readr::read_csv(fp, show_col_types = FALSE)
+                readr::read_csv(fp, col_types = col_spec, show_col_types = FALSE)
             }
         })
         non_empty <- Filter(function(tbl) nrow(tbl) > 0L, tables)
@@ -135,6 +155,11 @@ process AGGREGATE_RIPPCALL_TABLES {
     merge_delimited("call_summary.*\\\\.tsv\$", readr::write_tsv, "call_summary.tsv")
     '
     """
+
+    stub:
+    """
+    touch high_confidence_precursors.csv exploratory_hypotheses.csv coordinated_multi_precursor_operons.csv call_summary.tsv
+    """
 }
 
 workflow {
@@ -145,7 +170,7 @@ workflow {
     fasta_ch = Channel
         .fromPath(params.fasta_glob, checkIfExists: true)
         .map { fasta_path ->
-            def genome_id = fasta_path.baseName.replaceAll(/\\.(fa|fna|fasta)$/, "")
+            def genome_id = fasta_path.name.replaceAll(/\.(fa|fna|fasta)$/, "")
             tuple(genome_id, fasta_path)
         }
 

@@ -64,14 +64,14 @@ validate_ripp_locus <- function(object) {
 
 #' S4 Container for Anchor-Guided Bacterial RiPP Calling Results
 #'
-#' Stores all candidate precursor open reading frames (ORFs), confidence-filtered
+#' Stores all evaluated candidate open reading frames (ORFs), high-confidence
 #' precursor calls, exploratory candidate hypotheses, and merged 20-kb
 #' coordinated multi-precursor operons returned by \code{\link{call_ripp_loci}}.
 #'
 #' @slot all_candidates A \code{\link[GenomicRanges]{GRanges}} object containing
 #'     every candidate ORF evaluated across input assemblies together with
-#'     deterministic \code{candidate_sha256_id}, provenance flags, Shine-Dalgarno
-#'     ribosome binding site scores, and confidence classification.
+#'     deterministic \code{candidate_sha256_id}, provenance flags, upstream
+#'     Shine-Dalgarno ribosome binding site scores, and confidence class.
 #' @slot high_confidence_precursors A \code{\link[GenomicRanges]{GRanges}}
 #'     object containing the unified high-confidence production calls
 #'     (\code{"high_confidence_core"} and
@@ -82,7 +82,7 @@ validate_ripp_locus <- function(object) {
 #'     with the \code{"high_confidence_short_orf_motif"} subset discovered by
 #'     automatic anchor-triggered P450 and ThiF motif scanners.
 #' @slot exploratory_hypotheses A \code{\link[GenomicRanges]{GRanges}} object
-#'     with sub-threshold \code{"exploratory_hypothesis"} candidates stratified by
+#'     with sub-threshold \code{"exploratory_hypothesis"} candidates grouped by
 #'     \code{exploratory_evidence_category}.
 #' @slot coordinated_operons A \code{\link[GenomicRanges]{GRanges}} object
 #'     describing 20-kb merged genomic loci evaluated by the four-pillar

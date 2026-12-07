@@ -41,7 +41,9 @@ test_that("build_sample_sheet and parsers preserve explicit genome_id", {
         genome_id = "multi_contig_assembly"
     )
     expect_true(all(dom_tbl$genome_id == "multi_contig_assembly"))
-    expect_true(all(startsWith(dom_tbl$protein_uuid, "multi_contig_assembly::")))
+    expect_true(
+        all(startsWith(dom_tbl$protein_uuid, "multi_contig_assembly::"))
+    )
 })
 
 test_that("load_default_hmm_manifest enforces YknX efflux adaptor gates", {
@@ -92,7 +94,10 @@ test_that("load_default_hmm_manifest enforces YknX efflux adaptor gates", {
 
     prod_gr <- GenomicRanges::GRanges(
         seqnames = c("contig1", "contig1"),
-        ranges = IRanges::IRanges(start = c(100L, 1500L), end = c(1311L, 1712L)),
+        ranges = IRanges::IRanges(
+            start = c(100L, 1500L),
+            end = c(1311L, 1712L)
+        ),
         strand = c("+", "+"),
         gff_feature_id = c("1_5", "1_6"),
         protein_id = c("contig1_5", "contig1_6"),

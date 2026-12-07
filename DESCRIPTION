@@ -1,7 +1,7 @@
 Package: RiPPcall
 Type: Package
 Title: Anchor-Guided Calling of Bacterial RiPP Precursors and Operons
-Version: 0.99.0
+Version: 0.99.1
 Authors@R: person(
     "Carlos Eduardo", "Madureira Trufen",
     email = "carlos.trufen@gmail.com",
@@ -20,7 +20,7 @@ biocViews: Microbiome, SequenceMatching, GenomeAnnotation, FunctionalGenomics
 URL: https://github.com/kadutrufen/RiPPcall
 BugReports: https://github.com/kadutrufen/RiPPcall/issues
 Depends:
-    R (>= 4.6.0),
+    R (>= 4.4.0),
     methods,
     GenomicRanges
 Imports:

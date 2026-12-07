@@ -31,7 +31,8 @@ compute_yknx_efflux_flag <- function(scored_core, domtbl_table, hmm_manifest) {
         ,
         drop = FALSE
     ]
-    efflux_mask <- (sig_domtbl[["query_name"]] %in% efflux_tbl[["query_name"]]) &
+    efflux_mask <- (sig_domtbl[["query_name"]] %in%
+        efflux_tbl[["query_name"]]) &
         (sig_domtbl[["hmm_coverage"]] >= efflux_tbl[["min_hmm_coverage"]][1L]) &
         (sig_domtbl[["target_length_aa"]] >=
             efflux_tbl[["min_protein_length_aa"]][1L])
@@ -196,13 +197,25 @@ call_ripp_loci <- function(
         all_candidates = candidate_table_to_granges(combined_tbl),
         high_confidence_precursors = candidate_table_to_granges(hc_tbl),
         core_precursors = candidate_table_to_granges(
-            if (any(core_mask)) combined_tbl[core_mask, , drop = FALSE] else tibble::tibble()
+            if (any(core_mask)) {
+                combined_tbl[core_mask, , drop = FALSE]
+            } else {
+                tibble::tibble()
+            }
         ),
         short_orf_motif_calls = candidate_table_to_granges(
-            if (any(motif_mask)) combined_tbl[motif_mask, , drop = FALSE] else tibble::tibble()
+            if (any(motif_mask)) {
+                combined_tbl[motif_mask, , drop = FALSE]
+            } else {
+                tibble::tibble()
+            }
         ),
         exploratory_hypotheses = candidate_table_to_granges(
-            if (any(exp_mask)) combined_tbl[exp_mask, , drop = FALSE] else tibble::tibble()
+            if (any(exp_mask)) {
+                combined_tbl[exp_mask, , drop = FALSE]
+            } else {
+                tibble::tibble()
+            }
         ),
         coordinated_operons = operons_gr,
         call_metadata = meta_list

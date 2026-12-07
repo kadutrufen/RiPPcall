@@ -101,7 +101,7 @@ build_sample_sheet <- function(
     ) {
         stop(
             sprintf(
-                "Incomplete input files (missing fa=%d, gff=%d, faa=%d, dom=%d)",
+                "Incomplete inputs (fa=%d, gff=%d, faa=%d, dom=%d)",
                 length(missing_fa),
                 length(missing_gff),
                 length(missing_faa),

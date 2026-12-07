@@ -16,7 +16,10 @@ classify_precursor_hmm_superfamily <- function(hmm_names) {
         ) ~ "circular_or_leaderless_bacteriocin",
         stringr::str_detect(
             hmm_names,
-            "(?i)lasso|DUF5972|PadeA|burhizin|benenodin|albusnod|lario|rhodolasso|J25"
+            paste0(
+                "(?i)lasso|DUF5972|PadeA|burhizin|benenodin|",
+                "albusnod|lario|rhodolasso|J25"
+            )
         ) ~ "lassopeptide",
         stringr::str_detect(
             hmm_names, "(?i)sacti|aroma_sacti|StsA|Sublancin|thiovirid"
@@ -146,7 +149,9 @@ build_region_pair_evidence <- function(
     idx_second <- pair_mat[2L, ]
 
     seq_first <- as.character(region_candidates[["amino_acid_seq"]][idx_first])
-    seq_second <- as.character(region_candidates[["amino_acid_seq"]][idx_second])
+    seq_second <- as.character(
+        region_candidates[["amino_acid_seq"]][idx_second]
+    )
     both_valid <- !is.na(seq_first) & !is.na(seq_second) &
         nzchar(seq_first) & nzchar(seq_second)
     full_id_vec <- rep(NA_real_, length(idx_first))
@@ -200,12 +205,22 @@ build_region_pair_evidence <- function(
     same_anchor <- both_anchors & (a1 == a2)
     diff_anchor <- both_anchors & (a1 != a2)
 
-    arch1 <- tidyr::replace_na(region_candidates[["composition_score"]][idx_first], 0L) +
-        tidyr::replace_na(region_candidates[["architecture_score"]][idx_first], 0L)
-    arch2 <- tidyr::replace_na(region_candidates[["composition_score"]][idx_second], 0L) +
-        tidyr::replace_na(region_candidates[["architecture_score"]][idx_second], 0L)
+    arch1 <- tidyr::replace_na(
+        region_candidates[["composition_score"]][idx_first], 0L
+    ) +
+        tidyr::replace_na(
+            region_candidates[["architecture_score"]][idx_first], 0L
+        )
+    arch2 <- tidyr::replace_na(
+        region_candidates[["composition_score"]][idx_second], 0L
+    ) +
+        tidyr::replace_na(
+            region_candidates[["architecture_score"]][idx_second], 0L
+        )
     p_hmm1 <- region_candidates[["evidence_precursor_hmm"]][idx_first] %in% TRUE
-    p_hmm2 <- region_candidates[["evidence_precursor_hmm"]][idx_second] %in% TRUE
+    p_hmm2 <- region_candidates[["evidence_precursor_hmm"]][
+        idx_second
+    ] %in% TRUE
 
     tibble::tibble(
         pair_uuid1 = region_candidates[["candidate_uuid"]][idx_first],
@@ -251,7 +266,9 @@ evaluate_single_locus_coordination <- function(
         uncoordinated_multi = "5. Uncoordinated_Multi_ORF_Neighborhood"
     )
 
-    eff_prec_hmm <- locus_core_orfs[["evidence_precursor_hmm_corroborated"]] %in% TRUE
+    eff_prec_hmm <- locus_core_orfs[[
+        "evidence_precursor_hmm_corroborated"
+    ]] %in% TRUE
     stop_keys <- paste(
         locus_core_orfs[["seqnames"]],
         locus_core_orfs[["strand"]],
@@ -299,7 +316,9 @@ evaluate_single_locus_coordination <- function(
     } else {
         0L
     }
-    max_tandem <- max(tidyr::replace_na(canonical_orfs[["tandem_array_size"]], 1L))
+    max_tandem <- max(
+        tidyr::replace_na(canonical_orfs[["tandem_array_size"]], 1L)
+    )
     count_prec_hmm <- sum(eff_prec_hmm)
     opp_compat <- check_opp_strand_superfamily_compat(
         canonical_orfs[["candidate_uuid"]][eff_prec_hmm],
@@ -600,7 +619,8 @@ call_multi_precursors <- function(
             sub_tbl[["candidate_uuid"]], collapse = ";"
         )
 
-        qual_mask <- (sub_tbl[["confidence_category"]] == "high_confidence_core") &
+        qual_mask <- (sub_tbl[["confidence_category"]] ==
+            "high_confidence_core") &
             ((sub_tbl[["prediction_source"]] == "prodigal") |
                 ((sub_tbl[["prediction_source"]] == "six_frame_rescue") &
                     (sub_tbl[["evidence_tandem_array_route"]] %in% TRUE)))

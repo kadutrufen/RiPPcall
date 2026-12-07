@@ -10,7 +10,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     container:
-      image: bioconductor/bioconductor_docker:RELEASE_3_20
+      image: bioconductor/bioconductor_docker:RELEASE_3_24
     steps:
       - uses: actions/checkout@v4
 
@@ -22,10 +22,12 @@ jobs:
             "BiocGenerics", "BiocParallel", "Biostrings", "GenomeInfoDb",
             "GenomicRanges", "IRanges", "S4Vectors", "pwalign", "igraph",
             "openssl", "dplyr", "tibble", "tidyr", "stringr", "readr",
-            "BiocStyle", "knitr", "rmarkdown", "testthat", "BiocCheck"
+            "BiocStyle", "knitr", "rmarkdown", "testthat", "qs2", "optparse",
+            "BiocCheck"
           )
           missing <- deps[!vapply(deps, requireNamespace, logical(1L), quietly = TRUE)]
           if (length(missing) > 0L) BiocManager::install(missing, update = FALSE, ask = FALSE)
+          invisible(lapply(c("knitr", "rmarkdown", "BiocStyle"), loadNamespace))
           '
 
       - name: Build and run R CMD check
@@ -35,4 +37,4 @@ jobs:
 
       - name: Run BiocCheck
         run: |
-          Rscript -e 'BiocCheck::BiocCheck(Sys.glob("RiPPcall_*.tar.gz"), `quit-with-status` = TRUE)'
+          Rscript -e 'BiocCheck::BiocCheck(Sys.glob("RiPPcall_*.tar.gz"), `no-check-bioc-help` = TRUE, `quit-with-status` = TRUE)'

@@ -1,4 +1,4 @@
-test_that("call_ripp_loci, RiPPLocus accessors, and export work on toy dataset", {
+test_that("call_ripp_loci, RiPPLocus accessors, and export work cleanly", {
     expect_true(methods::is(toy_ripp_locus, "RiPPLocus"))
     expect_true(validObject(toy_ripp_locus))
 

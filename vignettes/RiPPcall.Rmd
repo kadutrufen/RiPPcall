@@ -173,7 +173,8 @@ For batch multi-genome surveys, `RiPPcall` bundles a standalone CLI runner
 `tarkil` with `$SCRATCHDIR` scratch staging) profiles:
 
 ```bash
-Rscript "$(Rscript -e 'cat(system.file("scripts", "run_rippcall.R", package="RiPPcall"))')" \
+runner_script=$(Rscript -e 'cat(system.file("scripts", "run_rippcall.R", package="RiPPcall"))')
+Rscript "${runner_script}" \
     --fasta_dir assemblies/ \
     --gff_dir prodigal_gff/ \
     --faa_dir prodigal_faa/ \
@@ -181,7 +182,8 @@ Rscript "$(Rscript -e 'cat(system.file("scripts", "run_rippcall.R", package="RiP
     --output_dir rippcall_results \
     --workers 8
 
-nextflow run "$(Rscript -e 'cat(system.file("nextflow", "main.nf", package="RiPPcall"))')" \
+nf_script=$(Rscript -e 'cat(system.file("nextflow", "main.nf", package="RiPPcall"))')
+nextflow run "${nf_script}" \
     -profile metacentrum \
     --fasta_glob "assemblies/*.fa" \
     --hmm_db /path/to/pressed_hmm_db/ripp_and_pfam.hmm \

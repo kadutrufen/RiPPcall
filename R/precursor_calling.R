@@ -69,7 +69,10 @@ compute_domtbl_feature_sets <- function(
     )
     non_prec_uuids <- character()
     if (nrow(cand_sig) > 0L) {
-        sig_by_uuid <- split(cand_sig[["query_name"]], cand_sig[["protein_uuid"]])
+        sig_by_uuid <- split(
+            cand_sig[["query_name"]],
+            cand_sig[["protein_uuid"]]
+        )
         is_non_prec <- vapply(
             sig_by_uuid,
             function(model_vec) {
@@ -102,7 +105,10 @@ compute_domtbl_feature_sets <- function(
         unique(sig_fn_uuids[
             stringr::str_detect(
                 sig_queries,
-                stringr::regex("^DUF5976$|^DUF2232$|^DUF5989$", ignore_case = TRUE)
+                stringr::regex(
+                    "^DUF5976$|^DUF2232$|^DUF5989$",
+                    ignore_case = TRUE
+                )
             )
         ]),
         non_prec_uuids
@@ -158,13 +164,15 @@ compute_domtbl_feature_sets <- function(
 
     cov_rx <- hmm_manifest[["canonical_maturase_cov_regex"]]
     mat_cov_tbl <- tibble::tibble(
-        contig_anchor_key = character(),
+        nearest_anchor_uuid = character(),
         canonical_maturase_max_cov = numeric()
     )
     cov_mask <- stringr::str_detect(sig_queries, cov_rx)
     if (any(cov_mask)) {
         cov_sub <- sig_domtbl[cov_mask, , drop = FALSE]
-        pair_key <- paste0(cov_sub[["protein_uuid"]], "||", cov_sub[["query_name"]])
+        pair_key <- paste0(
+            cov_sub[["protein_uuid"]], "||", cov_sub[["query_name"]]
+        )
         cov_by_pair <- split(cov_sub[["hmm_coverage"]], pair_key)
         pair_max <- vapply(cov_by_pair, max, numeric(1L), na.rm = TRUE)
         anchor_keys <- stringr::str_remove(names(pair_max), "\\|\\|.*$")
@@ -175,7 +183,7 @@ compute_domtbl_feature_sets <- function(
             na.rm = TRUE
         )
         mat_cov_tbl <- tibble::tibble(
-            contig_anchor_key = names(max_by_anchor),
+            nearest_anchor_uuid = names(max_by_anchor),
             canonical_maturase_max_cov = unname(max_by_anchor)
         )
     }
@@ -283,7 +291,10 @@ add_same_strand_gg_paralog_identity <- function(candidate_table) {
         type = "global"
     )
     seed_id_vals <- pwalign::nmatch(alignments) /
-        pmax(nchar(elig_sub[["amino_acid_seq"]]), nchar(elig_sub[["anchor_aa"]]))
+        pmax(
+            nchar(elig_sub[["amino_acid_seq"]]),
+            nchar(elig_sub[["anchor_aa"]])
+        )
     best_by_uuid <- vapply(
         split(seed_id_vals, elig_sub[["candidate_uuid"]]),
         max,
@@ -326,11 +337,15 @@ enrich_scaffold_and_anchor_context <- function(
     )
     enriched[["same_strand_as_anchor"]] <- same_strand
     enriched[["is_upstream_of_anchor"]] <- is_upstream
-    enriched[["nearest_anchor_uuid"]] <- paste0(
-        enriched[["genome_id"]], "::", enriched[["nearest_anchor_id"]]
+    enriched[["nearest_anchor_uuid"]] <- ifelse(
+        is.na(enriched[["nearest_anchor_id"]]),
+        NA_character_,
+        paste0(enriched[["genome_id"]], "::", enriched[["nearest_anchor_id"]])
     )
 
-    valid_anchors <- enriched[!is.na(enriched[["anchor_start"]]), , drop = FALSE]
+    valid_anchors <- enriched[
+        !is.na(enriched[["anchor_start"]]), , drop = FALSE
+    ]
     anchor_centers <- valid_anchors[
         !duplicated(valid_anchors[["nearest_anchor_uuid"]]),
         c(
@@ -440,7 +455,8 @@ enrich_scaffold_and_anchor_context <- function(
     )
     all_maturases <- dom_features[["all_maturases"]]
     anc_dom <- sig_domtbl[
-        sig_domtbl[["protein_uuid"]] %in% anchor_centers[["nearest_anchor_uuid"]],
+        sig_domtbl[["protein_uuid"]] %in%
+            anchor_centers[["nearest_anchor_uuid"]],
         ,
         drop = FALSE
     ]
@@ -481,8 +497,9 @@ enrich_scaffold_and_anchor_context <- function(
     seq_lens <- enriched[["seq_length"]]
     c_tail_20 <- stringr::str_sub(aa_vec, pmax(1L, seq_lens - 19L), seq_lens)
     c_tail_15 <- substr(aa_vec, pmax(1L, seq_lens - 14L), seq_lens)
-    enriched[["c_tail_cst_frac"]] <- stringr::str_count(c_tail_20, "(?i)[CST]") /
-        pmax(1L, nchar(c_tail_20))
+    enriched[["c_tail_cst_frac"]] <- stringr::str_count(
+        c_tail_20, "(?i)[CST]"
+    ) / pmax(1L, nchar(c_tail_20))
     enriched[["c_tail_15_cst_frac"]] <- stringr::str_count(c_tail_15, "[CST]") /
         pmax(1L, nchar(c_tail_15))
     enriched[["wgk_c_term_motif"]] <- stringr::str_detect(
@@ -496,11 +513,10 @@ enrich_scaffold_and_anchor_context <- function(
 compute_paralog_rescue_uuids <- function(
     scored_table,
     excluded_uuids,
-    key_column = "candidate_uuid",
     require_min_length = FALSE
 ) {
     prio_mask <- (scored_table[["is_priority_hit"]] %in% TRUE) &
-        !(scored_table[[key_column]] %in% excluded_uuids)
+        !(scored_table[["candidate_uuid"]] %in% excluded_uuids)
     if (require_min_length) {
         prio_mask <- prio_mask &
             !is.na(scored_table[["amino_acid_seq"]]) &
@@ -524,7 +540,7 @@ compute_paralog_rescue_uuids <- function(
     )
 
     cand_mask <- !(scored_table[["is_priority_hit"]] %in% TRUE) &
-        !(scored_table[[key_column]] %in% excluded_uuids) &
+        !(scored_table[["candidate_uuid"]] %in% excluded_uuids) &
         !(scored_table[["likely_signal_peptide"]] %in% TRUE) &
         ((scored_table[["prediction_source"]] == "prodigal") |
             ((scored_table[["prediction_source"]] == "six_frame_rescue") &
@@ -537,12 +553,11 @@ compute_paralog_rescue_uuids <- function(
     cand_sub <- scored_table[
         cand_mask,
         c(
-            key_column, "genome_id", "seqnames", "strand",
+            "candidate_uuid", "genome_id", "seqnames", "strand",
             "start", "seq_length", "amino_acid_seq"
         ),
         drop = FALSE
     ]
-    colnames(cand_sub)[1L] <- "match_key"
     pair_tbl <- dplyr::inner_join(
         cand_sub,
         anchors_prio,
@@ -582,7 +597,7 @@ compute_paralog_rescue_uuids <- function(
     lead_id <- pwalign::nmatch(lead_align) /
         pmax(nchar(left_lead), nchar(right_lead))
 
-    unique(pair_tbl[["match_key"]][(full_id >= 0.35) | (lead_id >= 0.45)])
+    unique(pair_tbl[["candidate_uuid"]][(full_id >= 0.35) | (lead_id >= 0.45)])
 }
 
 evaluate_base_calling_routes <- function(enriched_table, dom_features) {
@@ -853,18 +868,10 @@ evaluate_conflict_and_targeted_rescues <- function(
     dist <- tbl[["distance_to_anchor_bp"]]
     non_prec_uuids <- dom_features[["non_precursor_domain_uuids"]]
 
-    tbl[["contig_candidate_key"]] <- paste0(
-        tbl[["seqnames"]], "::", tbl[["protein_id"]]
-    )
-    tbl[["contig_anchor_key"]] <- ifelse(
-        is.na(tbl[["anchor_seqnames"]]),
-        NA_character_,
-        paste0(tbl[["anchor_seqnames"]], "::", tbl[["nearest_anchor_id"]])
-    )
     tbl <- dplyr::left_join(
         tbl,
         dom_features[["maturase_cov_tbl"]],
-        by = "contig_anchor_key"
+        by = "nearest_anchor_uuid"
     )
     mat_cov <- tbl[["canonical_maturase_max_cov"]]
     pass_trunc_cov <- !(((tbl[["n_local_nrps_pks_domains"]] >= 2L) |
@@ -890,7 +897,6 @@ evaluate_conflict_and_targeted_rescues <- function(
     paralog_pass1 <- compute_paralog_rescue_uuids(
         tbl,
         excluded_uuids = non_prec_uuids,
-        key_column = "candidate_uuid",
         require_min_length = FALSE
     )
     route_paralog <- !(tbl[["is_priority_hit"]] %in% TRUE) &
@@ -898,8 +904,8 @@ evaluate_conflict_and_targeted_rescues <- function(
     effective_base <- (tbl[["is_priority_hit"]] | route_paralog) &
         pass_trunc_cov & pass_c39_gate
 
-    cand_contig_keys <- tbl[["contig_candidate_key"]]
-    anc_contig_keys <- tbl[["contig_anchor_key"]]
+    cand_uuids <- tbl[["candidate_uuid"]]
+    anc_uuids <- tbl[["nearest_anchor_uuid"]]
 
     route_wgk <- (tbl[["prediction_source"]] == "six_frame_rescue") &
         (comp_score >= 5L) &
@@ -910,22 +916,22 @@ evaluate_conflict_and_targeted_rescues <- function(
         (tbl[["rbs_score"]] >= 0.70) &
         !(tbl[["likely_signal_peptide"]] %in% TRUE) &
         (tbl[["seq_length"]] <= 35L) &
-        (anc_contig_keys %in% dom_features[["wgk_anchor_uuids"]]) &
+        (anc_uuids %in% dom_features[["wgk_anchor_uuids"]]) &
         (tbl[["wgk_c_term_motif"]] %in% TRUE) &
-        !(cand_contig_keys %in% non_prec_uuids) &
+        !(cand_uuids %in% non_prec_uuids) &
         pass_all_conflict
 
-    route_sagd <- (anc_contig_keys %in% dom_features[["sagd_anchor_uuids"]]) &
+    route_sagd <- (anc_uuids %in% dom_features[["sagd_anchor_uuids"]]) &
         (tbl[["c_tail_15_cst_frac"]] >= 0.45) &
         (tbl[["rbs_score"]] >= 0.85) &
         (tbl[["composition_score"]] >= 2L) &
         (tbl[["seq_length"]] <= 50L) &
         !is.na(dist) & (dist <= 3500L) &
         !(tbl[["likely_signal_peptide"]] %in% TRUE) &
-        !(cand_contig_keys %in% non_prec_uuids) &
+        !(cand_uuids %in% non_prec_uuids) &
         pass_all_conflict
 
-    route_mbnc <- (anc_contig_keys %in% dom_features[["mbnc_anchor_uuids"]]) &
+    route_mbnc <- (anc_uuids %in% dom_features[["mbnc_anchor_uuids"]]) &
         tbl[["same_strand_as_anchor"]] &
         tbl[["is_upstream_of_anchor"]] &
         (tbl[["rbs_score"]] >= 0.85) &
@@ -933,7 +939,7 @@ evaluate_conflict_and_targeted_rescues <- function(
         (tbl[["count_cysteine"]] >= 1L) &
         !is.na(dist) & (dist <= 2000L) &
         !(tbl[["likely_signal_peptide"]] %in% TRUE) &
-        !(cand_contig_keys %in% non_prec_uuids) &
+        !(cand_uuids %in% non_prec_uuids) &
         pass_all_conflict
 
     route_compact_cys <- (tbl[["prediction_source"]] == "prodigal") &
@@ -946,7 +952,7 @@ evaluate_conflict_and_targeted_rescues <- function(
         (tbl[["composition_score"]] >= 2L) &
         (tbl[["count_cysteine"]] >= 2L) &
         !(tbl[["likely_signal_peptide"]] %in% TRUE) &
-        !(cand_contig_keys %in% non_prec_uuids) &
+        !(cand_uuids %in% non_prec_uuids) &
         pass_all_conflict
 
     tbl[["is_priority_hit"]] <- effective_base | route_wgk | route_sagd |
@@ -955,11 +961,10 @@ evaluate_conflict_and_targeted_rescues <- function(
     paralog_pass2 <- compute_paralog_rescue_uuids(
         tbl,
         excluded_uuids = non_prec_uuids,
-        key_column = "contig_candidate_key",
         require_min_length = TRUE
     )
     add_paralog2 <- !(tbl[["is_priority_hit"]] %in% TRUE) &
-        (cand_contig_keys %in% paralog_pass2) &
+        (cand_uuids %in% paralog_pass2) &
         pass_all_conflict
     route_paralog <- route_paralog | add_paralog2
     tbl[["is_priority_hit"]] <- tbl[["is_priority_hit"]] | add_paralog2
@@ -976,7 +981,8 @@ evaluate_conflict_and_targeted_rescues <- function(
     unique_sagd_rescue <- route_sagd & !other_routes_true
 
     if (strict_all_three_nulls_only) {
-        tbl[["is_priority_hit"]] <- tbl[["is_priority_hit"]] & !unique_sagd_rescue
+        tbl[["is_priority_hit"]] <- tbl[["is_priority_hit"]] &
+            !unique_sagd_rescue
     }
 
     route_state[["tbl"]] <- tbl
@@ -1070,18 +1076,18 @@ annotate_candidate_provenance_columns <- function(rule_state, dom_features) {
     dist <- tbl[["distance_to_anchor_bp"]]
     non_prec_uuids <- dom_features[["non_precursor_domain_uuids"]]
     strong_prec_uuids <- dom_features[["strong_precursor_hmm_uuids"]]
-    cand_contig_keys <- tbl[["contig_candidate_key"]]
+    cand_uuids <- tbl[["candidate_uuid"]]
 
     is_prio <- tbl[["is_priority_hit"]] %in% TRUE
     is_exploratory <- !is_prio &
         rule_state[["pass_all_conflict"]] &
-        !(cand_contig_keys %in% non_prec_uuids) &
+        !(cand_uuids %in% non_prec_uuids) &
         !(tbl[["likely_signal_peptide"]] %in% TRUE) &
         !is.na(dist) & (dist <= 2000L) &
         ((comp_score >= 3L) | (tbl[["rbs_bonus"]] >= 1L))
 
     prec_hmm_class <- ifelse(
-        cand_contig_keys %in% strong_prec_uuids, "strong_e1e10",
+        cand_uuids %in% strong_prec_uuids, "strong_e1e10",
         ifelse(rule_state[["is_prec"]], "standard_e1e5", "none")
     )
     cleavage_raw <- paste0(
@@ -1095,10 +1101,11 @@ annotate_candidate_provenance_columns <- function(rule_state, dom_features) {
     cleavage_clean <- ifelse(nzchar(cleavage_clean), cleavage_clean, "none")
 
     comp_flag <- ifelse(
-        cand_contig_keys %in% non_prec_uuids,
+        cand_uuids %in% non_prec_uuids,
         "vetoed_non_precursor_domain",
         ifelse(
-            !rule_state[["pass_trunc_cov"]], "vetoed_truncated_nrps_pks_maturase",
+            !rule_state[["pass_trunc_cov"]],
+            "vetoed_truncated_nrps_pks_maturase",
             ifelse(
                 !rule_state[["pass_c39_gate"]], "vetoed_uncorroborated_c39_abc",
                 ifelse(
@@ -1125,7 +1132,9 @@ annotate_candidate_provenance_columns <- function(rule_state, dom_features) {
         ),
         NA_character_
     )
-    tbl[["passes_specificity_conflict_filters"]] <- rule_state[["pass_all_conflict"]]
+    tbl[["passes_specificity_conflict_filters"]] <- rule_state[[
+        "pass_all_conflict"
+    ]]
     tbl[["evidence_sequence_context_route"]] <- rule_state[["route_seq_ctx"]]
     tbl[["evidence_tandem_array_route"]] <- rule_state[["route_tandem"]]
     tbl[["evidence_operon_coupled_route"]] <- rule_state[["route_operon"]]
@@ -1133,7 +1142,9 @@ annotate_candidate_provenance_columns <- function(rule_state, dom_features) {
     tbl[["evidence_wgk_rsam_six_frame_rescue"]] <- rule_state[["route_wgk"]]
     tbl[["evidence_sagd_poly_cst_ctail_rescue"]] <- rule_state[["route_sagd"]]
     tbl[["evidence_mbnc_methanobactin_rescue"]] <- rule_state[["route_mbnc"]]
-    tbl[["evidence_compact_cys_rich_prodigal_rescue"]] <- rule_state[["route_compact_cys"]]
+    tbl[["evidence_compact_cys_rich_prodigal_rescue"]] <- rule_state[[
+        "route_compact_cys"
+    ]]
     tbl[["evidence_yknx_efflux_adaptor_route"]] <- rep(FALSE, nrow(tbl))
     tbl[["evidence_precursor_hmm_class"]] <- prec_hmm_class
     tbl[["evidence_leader_core_arch"]] <- ifelse(
@@ -1162,12 +1173,20 @@ annotate_candidate_provenance_columns <- function(rule_state, dom_features) {
     )
     tbl[["evidence_anchor_context"]] <- paste0(
         tbl[["anchor_role"]], "|",
-        ifelse(tbl[["same_strand_as_anchor"]] %in% TRUE, "same_strand", "opp_strand"),
+        ifelse(
+            tbl[["same_strand_as_anchor"]] %in% TRUE,
+            "same_strand",
+            "opp_strand"
+        ),
         "|", tidyr::replace_na(as.character(dist), "NA"), "bp"
     )
     tbl[["evidence_rbs_strength_class"]] <- ifelse(
         tbl[["rbs_bonus"]] == 2L, "strong_sd_rbs2",
-        ifelse(tbl[["rbs_bonus"]] == 1L, "moderate_sd_rbs1", "weak_or_absent_rbs0")
+        ifelse(
+            tbl[["rbs_bonus"]] == 1L,
+            "moderate_sd_rbs1",
+            "weak_or_absent_rbs0"
+        )
     )
     tbl[["evidence_genomic_integrity"]] <- ifelse(
         tbl[["is_near_5prime_contig_edge"]] %in% TRUE,
@@ -1193,8 +1212,6 @@ annotate_candidate_provenance_columns <- function(rule_state, dom_features) {
         sep = "|"
     )
     tbl[["candidate_sha256_id"]] <- as.character(openssl::sha256(hash_inputs))
-    tbl[["contig_candidate_key"]] <- NULL
-    tbl[["contig_anchor_key"]] <- NULL
     tbl
 }
 

@@ -16,7 +16,10 @@ short_orf_scanner_definitions <- function() {
         microcin_c7_thif_heptapeptide = list(
             scanner_module = "microcin_c7_thif_heptapeptide",
             anchor_group = "thif",
-            dna_regex = "(?:ATG|GTG|TTG)CG[ACGT](?:[ACGT]{3}){4}AA[CT](?:TAA|TAG|TGA)",
+            dna_regex = paste0(
+                "(?:ATG|GTG|TTG)CG[ACGT](?:[ACGT]{3}){4}",
+                "AA[CT](?:TAA|TAG|TGA)"
+            ),
             search_window_bp = 500L,
             min_aa_len = 7L,
             max_aa_len = 7L,
@@ -91,7 +94,9 @@ scan_single_anchor_short_orf_hits <- function(
             contig_len,
             BiocGenerics::end(cur_anchor) + scanner_spec[["search_window_bp"]]
         )
-        fwd_dna <- Biostrings::subseq(contig_dna, start = win_start, end = win_end)
+        fwd_dna <- Biostrings::subseq(
+            contig_dna, start = win_start, end = win_end
+        )
         rev_dna <- Biostrings::reverseComplement(fwd_dna)
         contig_prod <- prodigal_ranges[
             as.character(GenomeInfoDb::seqnames(prodigal_ranges)) == contig_name
@@ -202,7 +207,8 @@ scan_single_anchor_short_orf_hits <- function(
                 }
 
                 rbs_val <- if (!is.na(upstream_seq)) {
-                    round(score_shine_dalgarno_rbs(upstream_seq)[["rbs_score"]][1L], 3)
+                    rbs_tbl <- score_shine_dalgarno_rbs(upstream_seq)
+                    round(rbs_tbl[["rbs_score"]][1L], 3)
                 } else {
                     0
                 }

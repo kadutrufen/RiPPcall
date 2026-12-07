@@ -381,7 +381,9 @@ resolve_single_genome_anchors <- function(
     max_distance = 10000L,
     max_orf_width = 450L
 ) {
-    observed_roles <- classify_hmm_profile_roles(significant_hmms[["query_name"]])
+    observed_roles <- classify_hmm_profile_roles(
+        significant_hmms[["query_name"]]
+    )
     maturases <- unique(c(
         hmm_manifest[["core_maturases"]],
         observed_roles[["core_maturases"]]
@@ -416,7 +418,9 @@ resolve_single_genome_anchors <- function(
     maturase_hits <- all_maturase_hits
     if (nrow(maturase_hits) > 0L) {
         lanc_orfs <- unique(
-            sig_targets[sig_queries == hmm_manifest[["lanthipeptide_lanc_model"]]]
+            sig_targets[
+                sig_queries == hmm_manifest[["lanthipeptide_lanc_model"]]
+            ]
         )
         class34_models <- hmm_manifest[["lanthipeptide_class34_models"]]
         keep_class34 <- !(maturase_hits[["query_name"]] %in% class34_models) |
@@ -472,7 +476,9 @@ resolve_single_genome_anchors <- function(
         if (length(lasso_only) > 0L) {
             prodigal_pids <- S4Vectors::mcols(prodigal_ranges)[["protein_id"]]
             lasso_ranges <- prodigal_ranges[prodigal_pids %in% lasso_only]
-            partner_models <- c(maturases, fused_anchors, precursors, recognition)
+            partner_models <- c(
+                maturases, fused_anchors, precursors, recognition
+            )
             partner_ids <- unique(sig_targets[
                 (sig_queries != "PGAP_lasso_peptidase") &
                     (sig_queries %in% partner_models) &
@@ -732,7 +738,9 @@ extract_single_genome_candidates <- function(
         return(GenomicRanges::GRanges())
     }
 
-    kept_candidates <- candidate_pool[S4Vectors::queryHits(dist_hits)[keep_dist]]
+    kept_candidates <- candidate_pool[
+        S4Vectors::queryHits(dist_hits)[keep_dist]
+    ]
     kept_anchor_idx <- nearest_idx[keep_dist]
     kept_pids <- S4Vectors::mcols(kept_candidates)[["protein_id"]]
     kept_anchor_pids <- anchor_meta[["protein_id"]][kept_anchor_idx]
