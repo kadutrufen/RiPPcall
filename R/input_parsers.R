@@ -213,11 +213,13 @@ parse_prodigal_gff <- function(gff_path, genome_id = NULL) {
 
 #' Parse a HMMER Domain Table (--domtblout) into a Tibble
 #'
-#' Parses HMMER \code{hmmscan --domtblout} domain hits while tagging every
-#' row with an explicit \code{genome_id} and computing aligned profile HMM
-#' coverage \code{hmm_coverage}.
+#' Parses HMMER \code{hmmsearch --domtblout} domain hits (protein target in
+#' column 1, HMM profile query in column 4) while tagging every row with an
+#' explicit \code{genome_id} and computing aligned profile HMM coverage
+#' \code{hmm_coverage}. Throws an error if \code{hmmscan --domtblout} output
+#' (which swaps target and query columns) is supplied instead.
 #'
-#' @param domtblout_path Path to a HMMER \code{--domtblout} text file.
+#' @param domtblout_path Path to a HMMER \code{hmmsearch --domtblout} text file.
 #' @param genome_id Optional explicit assembly identifier; defaults to removing
 #'     \code{_domtblout.txt} (or file extension) from the filename.
 #' @param max_evalue Numeric full-sequence E-value cutoff retained on load
@@ -267,6 +269,15 @@ parse_hmmer_domtblout <- function(
     )
 
     raw_lines <- readLines(domtblout_path, warn = FALSE)
+    if (any(grepl("^#\\s*Program:\\s*hmmscan\\b", raw_lines))) {
+        stop(
+            "Detected 'hmmscan --domtblout' output in '",
+            basename(domtblout_path),
+            "'. hmmscan swaps target and query columns; RiPPcall requires ",
+            "'hmmsearch --domtblout' (protein target in column 1, HMM ",
+            "profile query in column 4)."
+        )
+    }
     data_lines <- raw_lines[
         !stringr::str_starts(raw_lines, "#") & nzchar(raw_lines)
     ]

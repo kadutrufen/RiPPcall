@@ -46,3 +46,22 @@ ripp_locus <- call_ripp_loci(sample_sheet)
 high_confidence_precursors(ripp_locus)
 coordinated_operons(ripp_locus)
 ```
+
+## Command-Line & Nextflow / MetaCentrum HPC Execution
+
+`RiPPcall` requires HMMER `hmmsearch --domtblout` domain tables (protein targets
+in column 1, HMM profile queries in column 4); `hmmscan --domtblout` tables are
+automatically rejected by `parse_hmmer_domtblout()` with an informative error.
+The bundled Nextflow DSL2 workflow (`inst/nextflow/main.nf`) runs `prodigal` and
+`hmmsearch` directly against a single plain `.hmm` file passed via `--hmm_db`.
+For `-profile metacentrum` PBS Pro execution, pass `--conda_env_bin` to prepend
+your cluster environment `bin/` directory to `PATH`:
+
+```bash
+nextflow run /path/to/RiPPcall/inst/nextflow/main.nf \
+    -profile metacentrum \
+    --fasta_glob "assemblies/*.fa" \
+    --hmm_db /path/to/hmm_profiles/bacterial_ripp.hmm \
+    --conda_env_bin /path/to/conda_env/bin \
+    --output_dir rippcall_hpc_results
+```

@@ -26,29 +26,23 @@ process PRODIGAL_CALL_ORFS {
     """
 }
 
-process HMMSCAN_DOMAINS {
+process HMMSEARCH_DOMAINS {
     tag "${genome_id}"
 
     input:
     tuple val(genome_id), path(fasta_file), path(gff_file), path(faa_file)
-    path hmm_db_dir
-    val hmm_model_name
+    path hmm_file
 
     output:
     tuple val(genome_id), path(fasta_file), path(gff_file), path(faa_file), path("${genome_id}_domtblout.txt")
 
     script:
     """
-    if [ -n "${hmm_model_name}" ] && [ -e "${hmm_db_dir}/${hmm_model_name}" ]; then
-        hmm_model_path="${hmm_db_dir}/${hmm_model_name}"
-    else
-        hmm_model_path="\$(find -L "${hmm_db_dir}" -maxdepth 2 -name '*.hmm' | sort | head -n 1)"
-    fi
-    hmmscan \\
+    hmmsearch \\
         --cpu ${task.cpus} \\
         --domtblout "${genome_id}_domtblout.txt" \\
         --noali \\
-        "\${hmm_model_path}" \\
+        "${hmm_file}" \\
         "${faa_file}" > /dev/null
     """
 
@@ -164,7 +158,7 @@ process AGGREGATE_RIPPCALL_TABLES {
 
 workflow {
     if (!params.hmm_db) {
-        error "Missing required parameter: --hmm_db (path to pressed HMMER database or directory)."
+        error "Missing required parameter: --hmm_db (path to HMMER .hmm profile file)."
     }
 
     fasta_ch = Channel
@@ -174,13 +168,14 @@ workflow {
             tuple(genome_id, fasta_path)
         }
 
-    hmm_db_file = file(params.hmm_db)
-    hmm_db_val = hmm_db_file.isDirectory() ? hmm_db_file : hmm_db_file.parent
-    hmm_model_name = hmm_db_file.isDirectory() ? "" : hmm_db_file.name
-    runner_script = file("${projectDir}/../scripts/run_rippcall.R")
+    hmm_file = file(params.hmm_db, checkIfExists: true)
+    if (hmm_file.isDirectory()) {
+        error "Parameter --hmm_db must point to a single .hmm file for hmmsearch, not a directory: ${params.hmm_db}"
+    }
+    runner_script = file("${projectDir}/../scripts/run_rippcall.R", checkIfExists: true)
 
     orfs_ch = PRODIGAL_CALL_ORFS(fasta_ch)
-    domains_ch = HMMSCAN_DOMAINS(orfs_ch, hmm_db_val, hmm_model_name)
+    domains_ch = HMMSEARCH_DOMAINS(orfs_ch, hmm_file)
 
     chunked_ch = domains_ch
         .collate(params.chunk_size)

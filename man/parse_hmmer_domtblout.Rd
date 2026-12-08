@@ -7,7 +7,7 @@
 parse_hmmer_domtblout(domtblout_path, genome_id = NULL, max_evalue = 0.01)
 }
 \arguments{
-\item{domtblout_path}{Path to a HMMER \code{--domtblout} text file.}
+\item{domtblout_path}{Path to a HMMER \code{hmmsearch --domtblout} text file.}
 
 \item{genome_id}{Optional explicit assembly identifier; defaults to removing
 \code{_domtblout.txt} (or file extension) from the filename.}
@@ -20,9 +20,11 @@ A \code{\link[tibble]{tibble}} containing standardized HMMER hit
 columns, \code{genome_id}, \code{protein_uuid}, and \code{hmm_coverage}.
 }
 \description{
-Parses HMMER \code{hmmscan --domtblout} domain hits while tagging every
-row with an explicit \code{genome_id} and computing aligned profile HMM
-coverage \code{hmm_coverage}.
+Parses HMMER \code{hmmsearch --domtblout} domain hits (protein target in
+column 1, HMM profile query in column 4) while tagging every row with an
+explicit \code{genome_id} and computing aligned profile HMM coverage
+\code{hmm_coverage}. Throws an error if \code{hmmscan --domtblout} output
+(which swaps target and query columns) is supplied instead.
 }
 \examples{
 example_root <- system.file("extdata", "toy_loci", package = "RiPPcall")

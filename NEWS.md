@@ -1,3 +1,20 @@
+# RiPPcall 0.99.2
+
+- Fixed `inst/nextflow/main.nf` (`HMMSCAN_DOMAINS` -> `HMMSEARCH_DOMAINS`) to
+  run `hmmsearch --domtblout` (matching `parse_hmmer_domtblout()` column
+  order) and stage only the single `.hmm` file supplied to `--hmm_db`.
+- Added a defensive `hmmscan --domtblout` header check inside
+  `parse_hmmer_domtblout()` (`R/input_parsers.R`) with unit tests in
+  `tests/testthat/test-rbs-and-parsers.R`.
+- Hardened `-profile metacentrum` in `inst/nextflow/nextflow.config` by removing
+  `process.queue = "default"` for native PBS routing, tuning `executor`
+  polling/timeout settings, disabling default container engines, isolating the
+  runtime R/OMP environment in `beforeScript`, adding optional
+  `--conda_env_bin` `PATH` injection, and using closure-based `clusterOptions`.
+- Verified cross-platform SHA-256 parity across five Antarctic assemblies
+  between local Linux and MetaCentrum PBS Pro and updated documentation for
+  `hmmsearch` and `--conda_env_bin` usage.
+
 # RiPPcall 0.99.1
 
 - Fixed multi-contig domain feature key matching in `R/precursor_calling.R` so

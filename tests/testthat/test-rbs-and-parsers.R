@@ -124,3 +124,45 @@ test_that("load_default_hmm_manifest enforces YknX efflux adaptor gates", {
     )
     expect_equal(length(anc_fail$anchor_ranges), 0L)
 })
+
+test_that("parse_hmmer_domtblout rejects hmmscan and parses hmmsearch", {
+    hit_row <- paste(
+        c(
+            "contig1_1", "-", "120", "LanM", "PF05147.1", "200",
+            "1.2e-20", "70.5", "0.0", "1", "1", "1e-20", "1.5e-20",
+            "70.1", "0.0", "1", "200", "1", "110", "1", "115",
+            "0.90", "hypothetical"
+        ),
+        collapse = " "
+    )
+
+    hmmscan_path <- tempfile(fileext = "_domtblout.txt")
+    hmmsearch_path <- tempfile(fileext = "_domtblout.txt")
+    plain_path <- tempfile(fileext = "_domtblout.txt")
+    on.exit(unlink(c(hmmscan_path, hmmsearch_path, plain_path)), add = TRUE)
+
+    writeLines(c(hit_row, "# Program:         hmmscan"), hmmscan_path)
+    writeLines(c(hit_row, "# Program:         hmmsearch"), hmmsearch_path)
+    writeLines(hit_row, plain_path)
+
+    expect_error(
+        parse_hmmer_domtblout(hmmscan_path, genome_id = "test_genome"),
+        "hmmsearch --domtblout"
+    )
+
+    parsed_search <- parse_hmmer_domtblout(
+        hmmsearch_path,
+        genome_id = "test_genome"
+    )
+    expect_equal(nrow(parsed_search), 1L)
+    expect_equal(parsed_search$target_name, "contig1_1")
+    expect_equal(parsed_search$query_name, "LanM")
+    expect_equal(parsed_search$hmm_coverage, 1.0)
+
+    parsed_plain <- parse_hmmer_domtblout(
+        plain_path,
+        genome_id = "test_genome"
+    )
+    expect_equal(nrow(parsed_plain), 1L)
+    expect_equal(parsed_plain$target_name, "contig1_1")
+})

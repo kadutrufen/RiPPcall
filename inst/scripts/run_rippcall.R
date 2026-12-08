@@ -35,7 +35,7 @@ option_list <- list(
         c("--domtblout_dir"),
         type = "character",
         default = NULL,
-        help = "Directory containing HMMER --domtblout tables (*_domtblout.txt)."
+        help = "Directory containing HMMER hmmsearch --domtblout tables (*_domtblout.txt)."
     ),
     optparse::make_option(
         c("-o", "--output_dir"),

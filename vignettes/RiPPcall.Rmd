@@ -172,6 +172,13 @@ For batch multi-genome surveys, `RiPPcall` bundles a standalone CLI runner
 `docker`, `singularity`, and `metacentrum` (PBS Pro on `skirit.ics.muni.cz` /
 `tarkil` with `$SCRATCHDIR` scratch staging) profiles:
 
+The Nextflow workflow runs `prodigal` followed by `hmmsearch --domtblout` against
+a single plain `.hmm` profile file passed via `--hmm_db` (without requiring
+`hmmpress` sidecar index files). On `-profile metacentrum`, PBS Pro jobs route
+natively with isolated R environment variables (`R_LIBS_USER=""`,
+`TMPDIR=$SCRATCHDIR`), and `--conda_env_bin` optionally prepends a cluster
+Conda binary directory to `PATH`:
+
 ```bash
 runner_script=$(Rscript -e 'cat(system.file("scripts", "run_rippcall.R", package="RiPPcall"))')
 Rscript "${runner_script}" \
@@ -186,7 +193,8 @@ nf_script=$(Rscript -e 'cat(system.file("nextflow", "main.nf", package="RiPPcall
 nextflow run "${nf_script}" \
     -profile metacentrum \
     --fasta_glob "assemblies/*.fa" \
-    --hmm_db /path/to/pressed_hmm_db/ripp_and_pfam.hmm \
+    --hmm_db /path/to/hmm_profiles/bacterial_ripp.hmm \
+    --conda_env_bin /path/to/conda_env/bin \
     --output_dir rippcall_hpc_results
 ```
 

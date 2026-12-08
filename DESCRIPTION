@@ -1,7 +1,7 @@
 Package: RiPPcall
 Type: Package
 Title: Anchor-Guided Calling of Bacterial RiPP Precursors and Operons
-Version: 0.99.1
+Version: 0.99.2
 Authors@R: person(
     "Carlos Eduardo", "Madureira Trufen",
     email = "carlos.trufen@gmail.com",
